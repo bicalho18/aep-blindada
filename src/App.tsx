@@ -176,7 +176,8 @@ const getRiskColor = (level: string) => {
 const MACRO_AREAS: Record<MacroAreaId, MacroArea> = {
   organizacao: {
     id: "organizacao",
-    title: "Organização do Trabalho",
+    title:
+      "Organização do Trabalho (Incluindo Fatores Psicossociais e Cognitivos)",
     subtitle: "Aspectos de ritmo, cobrança e estrutura de tarefas.",
     icon: Briefcase,
     color: "text-indigo-600",
@@ -184,7 +185,7 @@ const MACRO_AREAS: Record<MacroAreaId, MacroArea> = {
   },
   movimentacao: {
     id: "movimentacao",
-    title: "Movimentação de Materiais",
+    title: "Levantamento, Transporte e Descarga de Materiais",
     subtitle: "Levantamento, transporte e descargas manuais.",
     icon: Truck,
     color: "text-amber-600",
@@ -192,7 +193,7 @@ const MACRO_AREAS: Record<MacroAreaId, MacroArea> = {
   },
   mobiliario: {
     id: "mobiliario",
-    title: "Mobiliário dos Postos",
+    title: "Mobiliário dos Postos de Trabalho",
     subtitle: "Bancadas, postos de checkout e assentos.",
     icon: Armchair,
     color: "text-emerald-600",
@@ -200,7 +201,7 @@ const MACRO_AREAS: Record<MacroAreaId, MacroArea> = {
   },
   maquinas: {
     id: "maquinas",
-    title: "Máquinas e Ferramentas",
+    title: "Trabalho com Máquinas, Equipamentos e Ferramentas Manuais",
     subtitle: "Ferramental de mão, vibrações e acionadores.",
     icon: Wrench,
     color: "text-sky-600",
@@ -208,7 +209,7 @@ const MACRO_AREAS: Record<MacroAreaId, MacroArea> = {
   },
   conforto: {
     id: "conforto",
-    title: "Conforto Ambiental",
+    title: "Condições de Conforto no Ambiente de Trabalho",
     subtitle: "Iluminação, ruído de fundo e estresse térmico.",
     icon: Thermometer,
     color: "text-rose-600",
@@ -832,11 +833,11 @@ export default function App() {
               Observado):
             </div>
             <textarea
-              value={docMetadata.trabalhoReal || ""}
+              value={docMetadata.caracterizacaoAtividade || ""}
               onChange={(e) =>
                 setDocMetadata({
                   ...docMetadata,
-                  trabalhooReal: e.target.value,
+                  caracterizacaoAtividade: e.target.value,
                 })
               }
               rows={6}
@@ -1290,13 +1291,13 @@ export default function App() {
                   </span>
                   <div className="space-y-1">
                     <h3 className="text-xs font-black uppercase text-emerald-950 tracking-wider">
-                      1. Eliminação dos Factores de Risco
+                      1. Eliminação dos Fatores de Risco
                     </h3>
                     <p className="text-xs font-semibold text-slate-800">
                       Remover completamente o perigo da interface de trabalho.
                     </p>
                     <p className="text-[11px] text-slate-500 italic mt-1 bg-slate-50 p-2 rounded">
-                      <strong>Exemplo Ergonómico:</strong> Automatização
+                      <strong>Exemplo Ergonômico:</strong> Automatização
                       completa do abastecimento de matéria-prima pesada,
                       anulando a necessidade de levantamento manual pelos
                       operadores.
@@ -1311,14 +1312,14 @@ export default function App() {
                   </span>
                   <div className="space-y-1">
                     <h3 className="text-xs font-black uppercase text-blue-950 tracking-wider">
-                      2. Medidas de Protecção Colectiva (Engenharia)
+                      2. Medidas de Proteção Coletiva (Engenharia)
                     </h3>
                     <p className="text-xs font-semibold text-slate-800">
-                      Minimizar o risco mecânico ou ergonómico directamente na
+                      Minimizar o risco mecânico ou ergonômico directamente na
                       fonte.
                     </p>
                     <p className="text-[11px] text-slate-500 italic mt-1 bg-slate-50 p-2 rounded">
-                      <strong>Exemplo Ergonómico:</strong> Implantação de
+                      <strong>Exemplo Ergonômico:</strong> Implantação de
                       bancadas pneumáticas com ajuste milimétrico de altura por
                       pistão, adaptando o posto à antropometria do trabalhador.
                     </p>
@@ -1339,7 +1340,7 @@ export default function App() {
                       da empresa.
                     </p>
                     <p className="text-[11px] text-slate-500 italic mt-1 bg-slate-50 p-2 rounded">
-                      <strong>Exemplo Ergonómico:</strong> Instituição de pausas
+                      <strong>Exemplo Ergonômico:</strong> Instituição de pausas
                       obrigatórias programadas de 10 minutos para cada 50
                       trabalhados em digitação e rodízio planeado entre postos.
                     </p>
@@ -1353,14 +1354,14 @@ export default function App() {
                   </span>
                   <div className="space-y-1">
                     <h3 className="text-xs font-black uppercase text-rose-950 tracking-wider">
-                      4. Equipamento de Protecção Individual (EPI)
+                      4. Equipamento de Proteção Individual (EPI)
                     </h3>
                     <p className="text-xs font-semibold text-slate-800">
                       Utilizado em última instância, quando os níveis anteriores
                       forem insuficientes.
                     </p>
                     <p className="text-[11px] text-slate-500 italic mt-1 bg-slate-50 p-2 rounded">
-                      <strong>Exemplo Ergonómico:</strong> Fornecimento de luvas
+                      <strong>Exemplo Ergonômico:</strong> Fornecimento de luvas
                       antivibração com Certificado de Aprovação (C.A.)
                       específico para operação de marteletes de mineração.
                     </p>
@@ -1374,7 +1375,7 @@ export default function App() {
                   <div className="flex items-center space-x-2 text-indigo-400 mb-4">
                     <Zap className="w-5 h-5" />
                     <span className="text-xs font-bold uppercase tracking-wider">
-                      Simulador de Controlo Ergonómico
+                      Simulador de Controle Ergonômico
                     </span>
                   </div>
 
@@ -1417,7 +1418,7 @@ export default function App() {
                         </div>
                         <div>
                           <span className="text-blue-400 font-bold block">
-                            2. Protecção Colectiva (Engenharia):
+                            2. Protecção Coletiva (Engenharia):
                           </span>
                           <p className="text-slate-300">
                             Instalar um braço mecânico por sucção a vácuo para
@@ -1462,10 +1463,10 @@ export default function App() {
                         </div>
                         <div>
                           <span className="text-blue-400 font-bold block">
-                            2. Protecção Colectiva (Engenharia):
+                            2. Proteção Coletiva (Engenharia):
                           </span>
                           <p className="text-slate-300">
-                            Instalação de teclados e mouses ergonómicos e apoios
+                            Instalação de teclados e mouses ergonômicos e apoios
                             almofadados ajustáveis para evitar desvios
                             articulares mecânicos durante o ciclo.
                           </p>
@@ -1501,12 +1502,12 @@ export default function App() {
                           <p className="text-slate-300">
                             Substituição do processo manual de rebarbação
                             pneumática por braço robótico de jateamento isolado
-                            na cabine, sem contacto humano direto.
+                            na cabine, sem contato humano direto.
                           </p>
                         </div>
                         <div>
                           <span className="text-blue-400 font-bold block">
-                            2. Protecção Colectiva (Engenharia):
+                            2. Proteção Coletiva (Engenharia):
                           </span>
                           <p className="text-slate-300">
                             Instalação de balancins de gravidade zero para
@@ -1558,7 +1559,7 @@ export default function App() {
             <div className="border-b-4 border-slate-900 pb-2 mb-4 flex justify-between items-end">
               <div>
                 <h1 className="text-xl font-bold uppercase tracking-tight">
-                  Inventário de Avaliação Ergonómica Preliminar (AEP)
+                  Inventário de Avaliação Ergonômica Preliminar (AEP)
                 </h1>
                 <p className="text-xs text-slate-500 font-sans">
                   Integração Mandatória ao GRO - Portaria MTP n.º 4.219 / NR-01
