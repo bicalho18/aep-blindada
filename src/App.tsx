@@ -1,10 +1,41 @@
 import React, { useState, useMemo } from "react";
+import { AnaliseFerramentasHub } from "./AnaliseFerramentasHub";
 import {
-  Briefcase,
-  Truck,
-  Armchair,
-  Wrench,
-  Thermometer,
+  RulaEntry,
+  createEmptyRulaEntry,
+  calculateRula,
+  getRulaClassification,
+} from "./rulaEngine";
+import {
+  NioshEntry,
+  createEmptyNioshEntry,
+  calculateNiosh,
+  getNioshClassification,
+  LOAD_CONSTANTS,
+} from "./nioshEngine";
+import {
+  NasaTlxEntry,
+  createEmptyNasaTlxEntry,
+  calculateNasaTlx,
+  getNasaTlxClassification,
+  FACTORS,
+  FactorKey,
+} from "./nasaTlxEngine";
+import {
+  MooreGargEntry,
+  createEmptyMooreGargEntry,
+  calculateMooreGarg,
+  getMooreGargClassification,
+} from "./mooreGargEngine";
+import {
+  RodgersEntry,
+  createEmptyRodgersEntry,
+  calculateRodgers,
+} from "./rodgersEngine";
+import { MacroAreaId, MacroArea, MACRO_AREAS } from "./Macroareas";
+import { ErgoLibrary } from "./Ergolibrary";
+import { FichaTecnicaPerigo, Subcategoria } from "./Ergolibrarytypes";
+import {
   Plus,
   Search,
   Trash2,
@@ -39,30 +70,6 @@ if (typeof window !== "undefined" && !document.getElementById("tailwind-cdn")) {
 // ==========================================
 // INTERFACES E TIPOS DE DADOS ATUALIZADOS
 // ==========================================
-
-export type MacroAreaId =
-  | "organizacao"
-  | "movimentacao"
-  | "mobiliario"
-  | "maquinas"
-  | "conforto";
-
-export interface MacroArea {
-  id: MacroAreaId;
-  title: string;
-  subtitle: string;
-  icon: React.ComponentType<any>;
-  color: string;
-  bgLight: string;
-}
-
-export interface HazardTemplate {
-  id: string;
-  macroAreaId: MacroAreaId;
-  category: string;
-  hazard: string;
-  possibleInjuries: string;
-}
 
 export interface ErgoImage {
   id: string;
@@ -173,212 +180,6 @@ const getRiskColor = (level: string) => {
   }
 };
 
-const MACRO_AREAS: Record<MacroAreaId, MacroArea> = {
-  organizacao: {
-    id: "organizacao",
-    title:
-      "Organização do Trabalho (Incluindo Fatores Psicossociais e Cognitivos)",
-    subtitle: "Aspectos de ritmo, cobrança e estrutura de tarefas.",
-    icon: Briefcase,
-    color: "text-indigo-600",
-    bgLight: "bg-indigo-50",
-  },
-  movimentacao: {
-    id: "movimentacao",
-    title: "Levantamento, Transporte e Descarga de Materiais",
-    subtitle: "Levantamento, transporte e descargas manuais.",
-    icon: Truck,
-    color: "text-amber-600",
-    bgLight: "bg-amber-50",
-  },
-  mobiliario: {
-    id: "mobiliario",
-    title: "Mobiliário dos Postos de Trabalho",
-    subtitle: "Bancadas, postos de checkout e assentos.",
-    icon: Armchair,
-    color: "text-emerald-600",
-    bgLight: "bg-emerald-50",
-  },
-  maquinas: {
-    id: "maquinas",
-    title: "Trabalho com Máquinas, Equipamentos e Ferramentas Manuais",
-    subtitle: "Ferramental de mão, vibrações e acionadores.",
-    icon: Wrench,
-    color: "text-sky-600",
-    bgLight: "bg-sky-50",
-  },
-  conforto: {
-    id: "conforto",
-    title: "Condições de Conforto no Ambiente de Trabalho",
-    subtitle: "Iluminação, ruído de fundo e estresse térmico.",
-    icon: Thermometer,
-    color: "text-rose-600",
-    bgLight: "bg-rose-50",
-  },
-};
-
-const HAZARD_LIBRARY: HazardTemplate[] = [
-  // 1. ORGANIZAÇÃO DO TRABALHO - RITMO E CARGA
-  {
-    id: "org_rc_01",
-    macroAreaId: "organizacao",
-    category: "Ritmo e Carga",
-    hazard:
-      "Exigência de velocidade e cadência de produção ditada de forma inflexível pela linha automatizada",
-    possibleInjuries:
-      "Fadiga neuropsíquica, Distúrbios do sono, Ansiedade ocupacional, Redução da capacidade de atenção, Erros operacionais decorrentes de fadiga, Esgotamento ocupacional (Burnout quando presentes demais fatores organizacionais)",
-  },
-  {
-    id: "org_rc_02",
-    macroAreaId: "organizacao",
-    category: "Ritmo e Carga",
-    hazard:
-      "Ritmo de trabalho imposto por metas incompatíveis com a capacidade operacional",
-    possibleInjuries:
-      "Sobrecarga mental, Estresse ocupacional, Fadiga cognitiva, Exaustão emocional, Distúrbios do sono, Transtornos ansiosos relacionados ao trabalho",
-  },
-  {
-    id: "org_rc_03",
-    macroAreaId: "organizacao",
-    category: "Ritmo e Carga",
-    hazard:
-      "Sobrecarga quantitativa de trabalho por volume excessivo de tarefas",
-    possibleInjuries:
-      "Sobrecarga neuropsíquica, Fadiga mental, Redução da capacidade de concentração, Burnout, Erros humanos, Transtornos relacionados ao estresse",
-  },
-  {
-    id: "org_rc_04",
-    macroAreaId: "organizacao",
-    category: "Ritmo e Carga",
-    hazard:
-      "Sobrecarga qualitativa por tarefas acima da competência ou capacitação",
-    possibleInjuries:
-      "Sobrecarga cognitiva, Ansiedade relacionada ao desempenho, Estresse ocupacional, Exaustão mental, Fadiga neuropsíquica",
-  },
-  {
-    id: "org_rc_05",
-    macroAreaId: "organizacao",
-    category: "Ritmo e Carga",
-    hazard: "Ausência de pausas suficientes para recuperação psicofisiológica",
-    possibleInjuries:
-      "Fadiga acumulada, Distúrbios osteomusculares, Fadiga mental, Redução da atenção, Erros operacionais, Distúrbios do sono",
-  },
-  {
-    id: "org_rc_06",
-    macroAreaId: "organizacao",
-    category: "Ritmo e Carga",
-    hazard: "Jornada prolongada de trabalho",
-    possibleInjuries:
-      "Fadiga física, Fadiga mental, Distúrbios cardiovasculares, Distúrbios do sono, Burnout, Redução da capacidade psicomotora",
-  },
-  {
-    id: "org_rc_07",
-    macroAreaId: "organizacao",
-    category: "Ritmo e Carga",
-    hazard: "Trabalho noturno ou em turnos com desalinhamento circadiano",
-    possibleInjuries:
-      "Alterações do ritmo circadiano, Distúrbios do sono, Fadiga crônica, Redução do estado de alerta, Alterações gastrointestinais, Aumento do risco de acidentes",
-  },
-
-  // 2. ORGANIZAÇÃO DO TRABALHO - CONTROLE SOBRE O TRABALHO
-  {
-    id: "org_ct_01",
-    macroAreaId: "organizacao",
-    category: "Controle sobre o Trabalho",
-    hazard: "Baixo controle sobre a forma de execução das actividades",
-    possibleInjuries:
-      "Estresse ocupacional, Ansiedade, Baixa motivação, Burnout, Exaustão emocional",
-  },
-  {
-    id: "org_ct_02",
-    macroAreaId: "organizacao",
-    category: "Controle sobre o Trabalho",
-    hazard: "Ausência de autonomia para organização da própria actividade",
-    possibleInjuries:
-      "Sobrecarga mental, Estresse ocupacional, Redução do engajamento, Exaustão emocional",
-  },
-
-  // 3. ORGANIZAÇÃO DO TRABALHO - RELAÇÕES INTERPESSOAIS
-  {
-    id: "org_ri_01",
-    macroAreaId: "organizacao",
-    category: "Relações Interpessoais",
-    hazard: "Falta de suporte da liderança imediata",
-    possibleInjuries:
-      "Estresse ocupacional, Exaustão emocional, Burnout, Transtornos ansiosos, Redução do bem-estar ocupacional",
-  },
-  {
-    id: "org_ri_02",
-    macroAreaId: "organizacao",
-    category: "Relações Interpessoais",
-    hazard: "Falta de suporte entre colegas de trabalho",
-    possibleInjuries:
-      "Sofrimento psíquico relacionado ao trabalho, Estresse, Burnout, Isolamento ocupacional",
-  },
-
-  // 4. ORGANIZAÇÃO DO TRABALHO - VIOLÊNCIA E ASSÉDIO
-  {
-    id: "org_va_01",
-    macroAreaId: "organizacao",
-    category: "Violência e Assédio",
-    hazard: "Exposição a assédio moral",
-    possibleInjuries:
-      "Sofrimento psíquico, Transtorno de ansiedade, Episódios depressivos relacionados ao trabalho, Transtorno de estresse pós-traumático (quando aplicável), Burnout, Distúrbios do sono",
-  },
-  {
-    id: "org_va_02",
-    macroAreaId: "organizacao",
-    category: "Violência e Assédio",
-    hazard: "Exposição a violência verbal durante o trabalho",
-    possibleInjuries:
-      "Estresse ocupacional, Ansiedade, Exaustão emocional, Transtornos relacionados ao estresse",
-  },
-  {
-    id: "org_va_03",
-    macroAreaId: "organizacao",
-    category: "Violência e Assédio",
-    hazard: "Exposição a eventos traumáticos durante a actividade laboral",
-    possibleInjuries:
-      "Transtorno de estresse pós-traumático, Ansiedade, Hipervigilância, Distúrbios do sono, Sofrimento psíquico",
-  },
-
-  // MODELOS DAS DEMAIS MACROÁREAS
-  {
-    id: "lib_mov_01",
-    macroAreaId: "movimentacao",
-    category: "Carga Física",
-    hazard:
-      "Levantamento manual de volumes compactos com massa acima dos limites calculados pela diretriz NIOSH",
-    possibleInjuries:
-      "Lombalgia mecânica aguda, herniação discal por compressão vertical",
-  },
-  {
-    id: "lib_mob_01",
-    macroAreaId: "mobiliario",
-    category: "Posto de Trabalho",
-    hazard:
-      "Plano de digitação fixo em altura incompatível com a linha de repouso dos antebraços do operador",
-    possibleInjuries:
-      "Tenossinovite de punho, contratura severa de trapézios por elevação escapular",
-  },
-  {
-    id: "lib_maq_01",
-    macroAreaId: "maquinas",
-    category: "Vibração",
-    hazard:
-      "Exposição contínua a níveis elevados de vibração de mãos e braços (VMB) via empunhadura deficiente",
-    possibleInjuries:
-      "Síndrome de Raynaud (dedos brancos), neuropatia periférica compressiva",
-  },
-  {
-    id: "lib_cnf_01",
-    macroAreaId: "conforto",
-    category: "Iluminamento",
-    hazard:
-      "Nível de iluminamento inferior ao mínimo de lux estipulado para tarefas de alta inspecção visual",
-    possibleInjuries: "Astenopia (fadiga ocular), cefaleia tensional crónica",
-  },
-];
 
 const INITIAL_ENTRIES: AEPEntry[] = [
   {
@@ -439,7 +240,7 @@ export default function App() {
   >("todas");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentTab, setCurrentTab] = useState<
-    "aep" | "library" | "hierarchy" | "print"
+    "aep" | "library" | "hierarchy" | "print" | "ferramentas"
   >("aep");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -490,9 +291,18 @@ export default function App() {
     identificacaoPosto:
       "Posto de Triagem Manual de Minério e Alimentação de Britador",
     tarefaPrescrita:
-      "Realizar o controlo de qualidade visual do fluxo de minério na esteira alimentadora, registar ocorrências operacionais por meio de botoeira de painel e remover detritos de rochas impróprias ou sucatas metálicas que possam danificar as moegas.",
+      "Realizar o controlo de qualidade visual do fluxo de minério na esteira alimentadora, registar ocorrências opera",
     caracterizacaoAtividade:
-      "O trabalhador permanece posicionado em pé junto ao chassi lateral da esteira rápida. O ciclo real envolve: 1) Varredura visual ininterrupta do minério passante; 2) Extensão repetitiva dos braços à frente da linha média do corpo para preensão e arremesso manual de fragmentos inadequados (peso variável entre 2kg e 12kg); 3) Comunicação de rádio bidirecional em ambiente ruidoso; 4) Acções rápidas sob estresse temporal para interromper o motor em caso de travamento do moinho.",
+      "O trabalhador permanece posicionado em pé junto ao chassi lateral da esteira rápida. O ciclo real envolve: 1) V",
+    ferramentasDetalhadas: [] as Array<{
+      id: string;
+      nome: string;
+      categoria: string;
+      resultado: string;
+      classificacao: string;
+      observacoes: string;
+    }>,
+    influenciaFerramentas: "",
   });
 
   // Simulador de Hierarquia de Controle na aba de NR-01
@@ -553,11 +363,20 @@ export default function App() {
     setIsModalOpen(true);
   };
 
-  const handleSelectTemplate = (tpl: HazardTemplate) => {
-    setFormMacroArea(tpl.macroAreaId);
-    setFormCategory(tpl.category);
-    setFormHazard(tpl.hazard);
-    setFormPossibleInjuries(tpl.possibleInjuries);
+  // Recebe uma Ficha Técnica da Biblioteca de Exposições Ergonômicas e
+  // pré-preenche o modal de criação de perigo da AEP com seus dados.
+  const handleUseHazardFromLibrary = (
+    ficha: FichaTecnicaPerigo,
+    subcategoria: Subcategoria,
+    macroAreaId: MacroAreaId
+  ) => {
+    handleOpenNewModal();
+    setFormMacroArea(macroAreaId);
+    setFormCategory(subcategoria.nome);
+    setFormHazard(
+      ficha.descricaoTecnica ? `${ficha.nome} — ${ficha.descricaoTecnica}` : ficha.nome
+    );
+    setFormPossibleInjuries(ficha.agravosTeoricos.join(", "));
   };
 
   const handleSave = (e: React.FormEvent) => {
@@ -622,19 +441,145 @@ export default function App() {
     setImages((prev) => prev.filter((img) => img.id !== id));
   };
 
+  // ==========================================================================
+  // CONTROLE DAS AVALIAÇÕES RULA (salvas, editáveis, excluíveis, várias)
+  // ==========================================================================
+  const [rulaEntries, setRulaEntries] = useState<RulaEntry[]>([]);
+
+  const addRula = () => {
+    setRulaEntries((prev) => [...prev, createEmptyRulaEntry()]);
+  };
+
+  const updateRula = <K extends keyof RulaEntry>(
+    id: string,
+    field: K,
+    value: RulaEntry[K]
+  ) => {
+    setRulaEntries((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, [field]: value } : entry
+      )
+    );
+  };
+
+  const removeRula = (id: string) => {
+    setRulaEntries((prev) => prev.filter((entry) => entry.id !== id));
+  };
+
+  // ==========================================================================
+  // CONTROLE DAS AVALIAÇÕES NIOSH (salvas, editáveis, excluíveis, várias)
+  // ==========================================================================
+  const [nioshEntries, setNioshEntries] = useState<NioshEntry[]>([]);
+
+  const addNiosh = () => {
+    setNioshEntries((prev) => [...prev, createEmptyNioshEntry()]);
+  };
+
+  const updateNiosh = <K extends keyof NioshEntry>(
+    id: string,
+    field: K,
+    value: NioshEntry[K]
+  ) => {
+    setNioshEntries((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, [field]: value } : entry
+      )
+    );
+  };
+
+  const removeNiosh = (id: string) => {
+    setNioshEntries((prev) => prev.filter((entry) => entry.id !== id));
+  };
+
+  // ==========================================================================
+  // CONTROLE DAS AVALIAÇÕES NASA-TLX (salvas, editáveis, excluíveis, várias)
+  // ==========================================================================
+  const [nasaTlxEntries, setNasaTlxEntries] = useState<NasaTlxEntry[]>([]);
+
+  const addNasaTlx = () => {
+    setNasaTlxEntries((prev) => [...prev, createEmptyNasaTlxEntry()]);
+  };
+
+  const updateNasaTlx = <K extends keyof NasaTlxEntry>(
+    id: string,
+    field: K,
+    value: NasaTlxEntry[K]
+  ) => {
+    setNasaTlxEntries((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, [field]: value } : entry
+      )
+    );
+  };
+
+  const removeNasaTlx = (id: string) => {
+    setNasaTlxEntries((prev) => prev.filter((entry) => entry.id !== id));
+  };
+
+  // ==========================================================================
+  // CONTROLE DAS AVALIAÇÕES MOORE & GARG (salvas, editáveis, excluíveis, várias)
+  // ==========================================================================
+  const [mooreGargEntries, setMooreGargEntries] = useState<MooreGargEntry[]>(
+    []
+  );
+
+  const addMooreGarg = () => {
+    setMooreGargEntries((prev) => [...prev, createEmptyMooreGargEntry()]);
+  };
+
+  const updateMooreGarg = <K extends keyof MooreGargEntry>(
+    id: string,
+    field: K,
+    value: MooreGargEntry[K]
+  ) => {
+    setMooreGargEntries((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, [field]: value } : entry
+      )
+    );
+  };
+
+  const removeMooreGarg = (id: string) => {
+    setMooreGargEntries((prev) => prev.filter((entry) => entry.id !== id));
+  };
+
+  // ==========================================================================
+  // CONTROLE DAS AVALIAÇÕES SUZANNE RODGERS (salvas, editáveis, excluíveis, várias)
+  // ==========================================================================
+  const [rodgersEntries, setRodgersEntries] = useState<RodgersEntry[]>([]);
+
+  const addRodgers = () => {
+    setRodgersEntries((prev) => [...prev, createEmptyRodgersEntry()]);
+  };
+
+  const updateRodgers = <K extends keyof RodgersEntry>(
+    id: string,
+    field: K,
+    value: RodgersEntry[K]
+  ) => {
+    setRodgersEntries((prev) =>
+      prev.map((entry) =>
+        entry.id === id ? { ...entry, [field]: value } : entry
+      )
+    );
+  };
+
+  const removeRodgers = (id: string) => {
+    setRodgersEntries((prev) => prev.filter((entry) => entry.id !== id));
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased">
       {/* HEADER DA PLATAFORMA */}
       <header className="sticky top-0 z-30 bg-slate-900 border-b border-slate-800 shadow-md text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="bg-indigo-600 p-2 rounded-lg text-white">
+            <div className="bg-blue-800 p-2 rounded-lg text-white">
               <ClipboardList className="w-6 h-6" />
             </div>
             <div>
               <span className="text-xl font-bold tracking-tight">
-                ErgoSentry{" "}
-                <span className="text-indigo-400 font-light">GRO</span>
+                ErgoSentry <span className="text-blue-400 font-light">GRO</span>
               </span>
               <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
                 AEP Integrada à Matriz 5x5 Organizacional
@@ -647,7 +592,7 @@ export default function App() {
               onClick={() => setCurrentTab("aep")}
               className={`px-3 py-2 text-xs font-bold uppercase rounded-md transition-all ${
                 currentTab === "aep"
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-blue-800 text-white"
                   : "text-slate-300 hover:bg-slate-800"
               }`}
             >
@@ -658,18 +603,18 @@ export default function App() {
               onClick={() => setCurrentTab("library")}
               className={`px-3 py-2 text-xs font-bold uppercase rounded-md transition-all ${
                 currentTab === "library"
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-blue-800 text-white"
                   : "text-slate-300 hover:bg-slate-800"
               }`}
             >
               {" "}
-              Taxonomia de Perigos{" "}
+              Biblioteca de Exposições Ergonômicas{" "}
             </button>
             <button
               onClick={() => setCurrentTab("hierarchy")}
               className={`px-3 py-2 text-xs font-bold uppercase rounded-md transition-all ${
                 currentTab === "hierarchy"
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-blue-800 text-white"
                   : "text-slate-300 hover:bg-slate-800"
               }`}
             >
@@ -680,156 +625,168 @@ export default function App() {
               onClick={() => setCurrentTab("print")}
               className={`px-3 py-2 text-xs font-bold uppercase rounded-md transition-all ${
                 currentTab === "print"
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-blue-800 text-white"
                   : "text-slate-300 hover:bg-slate-800"
               }`}
             >
               {" "}
               Visualizar Laudo{" "}
             </button>
+
+            {/* 👇 NOVO BOTÃO ADICIONADO AQUI */}
+            <button
+              onClick={() => setCurrentTab("ferramentas")}
+              className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded transition-all ${
+                currentTab === "ferramentas"
+                  ? "bg-blue-800 text-white shadow"
+                  : "text-slate-300 hover:text-white hover:bg-slate-700/50"
+              }`}
+            >
+              Análise de Ferramentas
+            </button>
           </nav>
         </div>
       </header>
 
       {/* METADADOS DO DOCUMENTO / TOTALMENTE EDITÁVEIS */}
-      <div className="bg-slate-100 border-b border-slate-200 py-3 px-4 shadow-inner">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-6 gap-3 text-xs">
-          <div className="p-2 bg-white rounded border border-slate-200">
-            <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
-              Empresa / Unidade
-            </span>
-            <input
-              type="text"
-              value={docMetadata.empresa}
-              onChange={(e) =>
-                setDocMetadata({ ...docMetadata, empresa: e.target.value })
-              }
-              className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-indigo-500 rounded p-1 font-semibold text-slate-800"
-            />
-          </div>
-          <div className="p-2 bg-white rounded border border-slate-200">
-            <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
-              Planta
-            </span>
-            <input
-              type="text"
-              value={docMetadata.unidade}
-              onChange={(e) =>
-                setDocMetadata({ ...docMetadata, unidade: e.target.value })
-              }
-              className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-indigo-500 rounded p-1 font-semibold text-slate-800"
-            />
-          </div>
-          <div className="p-2 bg-white rounded border border-slate-200">
-            <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
-              Setor de Atividade
-            </span>
-            <input
-              type="text"
-              value={docMetadata.setor}
-              onChange={(e) =>
-                setDocMetadata({ ...docMetadata, setor: e.target.value })
-              }
-              className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-indigo-500 rounded p-1 font-semibold text-slate-800"
-            />
-          </div>
-          <div className="p-2 bg-white rounded border border-slate-200">
-            <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
-              Cargo / Função
-            </span>
-            <input
-              type="text"
-              value={docMetadata.cargoFuncao}
-              onChange={(e) =>
-                setDocMetadata({ ...docMetadata, cargoFuncao: e.target.value })
-              }
-              className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-indigo-500 rounded p-1 font-semibold text-slate-850"
-            />
-          </div>
-          <div className="p-2 bg-white rounded border border-slate-200">
-            <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
-              Responsável Técnico
-            </span>
-            <input
-              type="text"
-              value={docMetadata.elaborador}
-              onChange={(e) =>
-                setDocMetadata({ ...docMetadata, elaborador: e.target.value })
-              }
-              className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-indigo-500 rounded p-1 font-semibold text-slate-800"
-            />
-          </div>
-          <div className="p-2 bg-white rounded border border-slate-200 flex justify-between items-center">
-            <div className="w-full">
+      {currentTab === "aep" && (
+        <div className="bg-slate-100 border-b border-slate-200 py-3 px-4 shadow-inner">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-6 gap-3 text-xs">
+            {/* 1. EMPRESA / UNIDADE */}
+            <div className="p-2 bg-white rounded border border-slate-200">
               <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
-                Revisão Documental
+                Empresa / Unidade
               </span>
               <input
                 type="text"
-                value={docMetadata.revisao}
+                value={docMetadata.empresa}
                 onChange={(e) =>
-                  setDocMetadata({ ...docMetadata, revisao: e.target.value })
+                  setDocMetadata({ ...docMetadata, empresa: e.target.value })
                 }
-                className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-indigo-500 rounded p-1 font-semibold text-indigo-600"
+                className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-blue-700 rounded p-1 font-semibold text-slate-800"
               />
             </div>
-            <button
-              onClick={() => {
-                const dataStr =
-                  "data:text/json;charset=utf-8," +
-                  encodeURIComponent(
-                    JSON.stringify(
-                      { metadata: docMetadata, entries, images },
-                      null,
-                      2
-                    )
+
+            {/* 2. PLANTA */}
+            <div className="p-2 bg-white rounded border border-slate-200">
+              <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
+                Planta
+              </span>
+              <input
+                type="text"
+                value={docMetadata.unidade}
+                onChange={(e) =>
+                  setDocMetadata({ ...docMetadata, unidade: e.target.value })
+                }
+                className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-blue-700 rounded p-1 font-semibold text-slate-800"
+              />
+            </div>
+
+            {/* 3. SETOR DE ATIVIDADE */}
+            <div className="p-2 bg-white rounded border border-slate-200">
+              <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
+                Setor de Atividade
+              </span>
+              <input
+                type="text"
+                value={docMetadata.setor}
+                onChange={(e) =>
+                  setDocMetadata({ ...docMetadata, setor: e.target.value })
+                }
+                className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-blue-700 rounded p-1 font-semibold text-slate-800"
+              />
+            </div>
+
+            {/* 4. CARGO / FUNÇÃO */}
+            <div className="p-2 bg-white rounded border border-slate-200">
+              <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
+                Cargo / Função
+              </span>
+              <input
+                type="text"
+                value={docMetadata.cargoFuncao}
+                onChange={(e) =>
+                  setDocMetadata({
+                    ...docMetadata,
+                    cargoFuncao: e.target.value,
+                  })
+                }
+                className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-blue-700 rounded p-1 font-semibold text-slate-850"
+              />
+            </div>
+
+            {/* 5. RESPONSÁVEL TÉCNICO */}
+            <div className="p-2 bg-white rounded border border-slate-200">
+              <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
+                Responsável Técnico
+              </span>
+              <input
+                type="text"
+                value={docMetadata.elaborador}
+                onChange={(e) =>
+                  setDocMetadata({ ...docMetadata, elaborador: e.target.value })
+                }
+                className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-blue-700 rounded p-1 font-semibold text-slate-800"
+              />
+            </div>
+
+            {/* 6. REVISÃO DOCUMENTAL + EXPORTAR */}
+            <div className="p-2 bg-white rounded border border-slate-200 flex justify-between items-center">
+              <div className="w-full">
+                <span className="text-[9px] font-bold text-slate-400 uppercase block mb-1">
+                  Revisão Documental
+                </span>
+                <input
+                  type="text"
+                  value={docMetadata.revisao}
+                  onChange={(e) =>
+                    setDocMetadata({ ...docMetadata, revisao: e.target.value })
+                  }
+                  className="w-full bg-slate-50 border-0 focus:ring-2 focus:ring-blue-700 rounded p-1 font-semibold text-blue-800"
+                />
+              </div>
+              <button
+                onClick={() => {
+                  const dataStr =
+                    "data:text/json;charset=utf-8," +
+                    encodeURIComponent(
+                      JSON.stringify(
+                        { metadata: docMetadata, entries, images },
+                        null,
+                        2
+                      )
+                    );
+                  const downloadAnchor = document.createElement("a");
+                  downloadAnchor.setAttribute("href", dataStr);
+                  downloadAnchor.setAttribute(
+                    "download",
+                    `AEP_Export_${docMetadata.empresa.replace(
+                      /\s+/g,
+                      "_"
+                    )}.json`
                   );
-                const downloadAnchor = document.createElement("a");
-                downloadAnchor.setAttribute("href", dataStr);
-                downloadAnchor.setAttribute(
-                  "download",
-                  `AEP_Export_${docMetadata.empresa.replace(/\s+/g, "_")}.json`
-                );
-                downloadAnchor.click();
-              }}
-              className="p-2 ml-2 bg-slate-200 hover:bg-indigo-600 hover:text-white rounded text-slate-600 transition-all"
-              title="Exportar JSON do PGR"
-            >
-              <Download className="w-4.5 h-4.5" />
-            </button>
+                  downloadAnchor.click();
+                }}
+                className="p-2 ml-2 bg-slate-200 hover:bg-blue-800 hover:text-white rounded text-slate-600 transition-all"
+                title="Exportar JSON do PGR"
+              >
+                <Download className="w-4.5 h-4.5" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* BLOCO FIXO: FUNDAMENTAÇÃO DA DESCRIÇÃO DO TRABALHO E DO POSTO */}
       {/* =======================================================================
     FILTRO DE ABA: Só renderiza estes campos se o usuário estiver na aba "aep"
    ======================================================================= */}
       {currentTab === "aep" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 px-4 sm:px-6 lg:px-8">
-          {/* COLUNA DA ESQUERDA: TAREFA PRESCRITA */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col gap-2">
+        <div className="mb-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+          {/* CARACTERIZAÇÃO EM LARGURA TOTAL (ALINHADO COM A PÁGINA) */}
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col gap-2 w-full">
             <div className="text-xs font-black uppercase tracking-wider text-slate-800">
-              Tarefa Prescrita (O que o RH descreve):
-            </div>
-            <textarea
-              value={docMetadata.tarefaPrescrita || ""}
-              onChange={(e) =>
-                setDocMetadata({
-                  ...docMetadata,
-                  tarefaPrescrita: e.target.value,
-                })
-              }
-              rows={6}
-              placeholder="Realizar o controle de qualidade visual do fluxo de minério na esteira alimentadora..."
-              className="w-full bg-white border border-slate-200 rounded p-2 text-[11px] leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none text-slate-700"
-            />
-          </div>
-
-          {/* COLUNA DA DIREITA: CARACTERIZAÇÃO */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col gap-2">
-            <div className="text-xs font-black uppercase tracking-wider text-slate-800">
-              2. Caracterização (Descrição Detalhada do Trabalho Real
+              1. Caracterização (Descrição Detalhada do Trabalho Real
               Observado):
             </div>
             <textarea
@@ -842,13 +799,41 @@ export default function App() {
               }
               rows={6}
               placeholder="O que realmente ocorre no campo: gestos reais, posturas adotadas, improvisos, estratégias de variabilidade..."
-              className="w-full bg-white border border-slate-200 rounded p-2 text-[11px] leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none text-slate-700"
+              className="w-full bg-white border border-slate-200 rounded p-2 text-[11px] leading-relaxed focus:ring-2 focus:ring-blue-700 focus:outline-none resize-none text-slate-700"
             />
           </div>
         </div>
       )}
       {/* ÁREA CENTRAL */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* 🛠️ ABA: ANÁLISE DE FERRAMENTAS DETALHADAS */}
+        {currentTab === "ferramentas" && (
+          <div className="space-y-6">
+            <AnaliseFerramentasHub
+              rulaEntries={rulaEntries}
+              addRula={addRula}
+              updateRula={updateRula}
+              removeRula={removeRula}
+              nioshEntries={nioshEntries}
+              addNiosh={addNiosh}
+              updateNiosh={updateNiosh}
+              removeNiosh={removeNiosh}
+              nasaTlxEntries={nasaTlxEntries}
+              addNasaTlx={addNasaTlx}
+              updateNasaTlx={updateNasaTlx}
+              removeNasaTlx={removeNasaTlx}
+              mooreGargEntries={mooreGargEntries}
+              addMooreGarg={addMooreGarg}
+              updateMooreGarg={updateMooreGarg}
+              removeMooreGarg={removeMooreGarg}
+              rodgersEntries={rodgersEntries}
+              addRodgers={addRodgers}
+              updateRodgers={updateRodgers}
+              removeRodgers={removeRodgers}
+            />
+          </div>
+        )}
+
         {/* ABA 1: PAINEL DE CONTROLE DAS AEPS */}
         {currentTab === "aep" && (
           <div className="space-y-6">
@@ -856,7 +841,7 @@ export default function App() {
             <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between border-b pb-2">
                 <h3 className="font-black text-xs uppercase tracking-wider text-slate-800 flex items-center">
-                  <Camera className="w-5 h-5 text-indigo-600 mr-2" />
+                  <Camera className="w-5 h-5 text-blue-800 mr-2" />
                   Módulo de Registo Fotográfico de Campo (Anexos Técnicos da
                   AEP)
                 </h3>
@@ -917,7 +902,7 @@ export default function App() {
 
                   <button
                     type="submit"
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded text-xs font-bold uppercase transition-colors animate-pulse-once"
+                    className="w-full bg-blue-800 hover:bg-blue-800 text-white p-2 rounded text-xs font-bold uppercase transition-colors animate-pulse-once"
                   >
                     Anexar Foto de Campo
                   </button>
@@ -933,7 +918,7 @@ export default function App() {
                           key={p.id}
                           type="button"
                           onClick={() => handleAddPresetImage(p)}
-                          className="text-[9px] bg-slate-200 hover:bg-indigo-100 text-slate-700 px-2 py-1 rounded transition-colors border"
+                          className="text-[9px] bg-slate-200 hover:bg-blue-100 text-slate-700 px-2 py-1 rounded transition-colors border"
                         >
                           {p.title.split(" ")[0]}
                         </button>
@@ -1015,7 +1000,7 @@ export default function App() {
                     onClick={() => setSelectedMacroArea(area.id)}
                     className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wide border flex items-center space-x-2 transition-all ${
                       selectedMacroArea === area.id
-                        ? "bg-indigo-600 text-white border-indigo-600"
+                        ? "bg-blue-800 text-white border-blue-800"
                         : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
@@ -1028,7 +1013,7 @@ export default function App() {
               })}
               <button
                 onClick={handleOpenNewModal}
-                className="ml-auto bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide flex items-center"
+                className="ml-auto bg-blue-800 hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide flex items-center"
               >
                 <Plus className="w-4 h-4 mr-1.5" /> Incluir Perigo na AEP
               </button>
@@ -1042,7 +1027,7 @@ export default function App() {
                 placeholder="Filtrar por termos de engenharia, GHO ou agravo..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white border border-slate-200 rounded-lg pl-10 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full bg-white border border-slate-200 rounded-lg pl-10 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-700"
               />
             </div>
 
@@ -1077,7 +1062,7 @@ export default function App() {
                         </span>
                         <button
                           onClick={() => handleOpenEditModal(entry)}
-                          className="p-1 text-slate-500 hover:text-indigo-600 rounded hover:bg-slate-200"
+                          className="p-1 text-slate-500 hover:text-blue-800 rounded hover:bg-slate-200"
                           title="Editar Perigo"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -1118,7 +1103,7 @@ export default function App() {
                           </p>
                         </div>
                         <div className="bg-slate-50 p-2.5 rounded border border-slate-150">
-                          <h4 className="text-[10px] uppercase font-bold text-indigo-600 tracking-wider">
+                          <h4 className="text-[10px] uppercase font-bold text-blue-800 tracking-wider">
                             Recomendação de Engenharia / Controle
                           </h4>
                           <p className="text-slate-700 font-medium italic mt-1">
@@ -1172,12 +1157,12 @@ export default function App() {
                         </div>
 
                         {entry.perceptionIndicators && (
-                          <div className="bg-indigo-50/60 p-2 rounded border border-indigo-100 text-[11px]">
-                            <span className="font-bold text-indigo-900 uppercase block text-[9px]">
+                          <div className="bg-blue-50/60 p-2 rounded border border-blue-100 text-[11px]">
+                            <span className="font-bold text-blue-900 uppercase block text-[9px]">
                               Indicador de Percepção Ocupacional (COPSOQ /
                               Clima):
                             </span>
-                            <p className="text-indigo-950 mt-0.5">
+                            <p className="text-blue-950 mt-0.5">
                               {entry.perceptionIndicators}
                             </p>
                           </div>
@@ -1198,59 +1183,9 @@ export default function App() {
           </div>
         )}
 
-        {/* ABA 2: TAXONOMIA DE PERIGOS ERGONÔMICOS */}
+        {/* ABA 2: BIBLIOTECA DE EXPOSIÇÕES ERGONÔMICAS */}
         {currentTab === "library" && (
-          <div className="space-y-6">
-            <div className="bg-white border p-4 rounded-xl shadow-xs">
-              <h2 className="text-sm font-black uppercase text-slate-800 flex items-center">
-                <ClipboardList className="w-5 h-5 text-indigo-600 mr-2" />
-                Taxonomia de Perigos Ergonómicos (Biblioteca de Referência)
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Utilize o glossário conceitual abaixo baseado na literatura
-                científica e nas subdivisões da NR-17 para cadastrar as AEPs com
-                rigor metodológico. Clique em qualquer item para iniciar uma
-                ficha de perigo pré-preenchida.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {Object.values(MACRO_AREAS).map((area) => (
-                <div
-                  key={area.id}
-                  className="bg-white border border-slate-200 rounded-xl p-4 space-y-3"
-                >
-                  <h3 className="font-bold text-sm text-slate-900 border-b pb-2 flex items-center text-indigo-600 font-sans">
-                    {area.title}
-                  </h3>
-                  <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                    {HAZARD_LIBRARY.filter(
-                      (h) => h.macroAreaId === area.id
-                    ).map((tpl) => (
-                      <div
-                        key={tpl.id}
-                        onClick={() => {
-                          handleOpenNewModal();
-                          handleSelectTemplate(tpl);
-                        }}
-                        className="p-2.5 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-lg cursor-pointer transition-all text-xs"
-                      >
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wide block">
-                          {tpl.category}
-                        </span>
-                        <p className="font-semibold text-slate-800 mt-1">
-                          {tpl.hazard}
-                        </p>
-                        <p className="text-slate-500 text-[11px] mt-1 italic font-mono">
-                          Agravos Teóricos: {tpl.possibleInjuries}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ErgoLibrary onUseHazard={handleUseHazardFromLibrary} />
         )}
 
         {/* ABA 3: HIERARQUIA DE PRIORIDADE DAS MEDIDAS (NR-01) */}
@@ -1372,7 +1307,7 @@ export default function App() {
               {/* Direita: Simulação Aplicada */}
               <div className="lg:col-span-5 bg-slate-900 text-slate-100 p-6 rounded-2xl shadow-md border border-slate-800 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center space-x-2 text-indigo-400 mb-4">
+                  <div className="flex items-center space-x-2 text-blue-400 mb-4">
                     <Zap className="w-5 h-5" />
                     <span className="text-xs font-bold uppercase tracking-wider">
                       Simulador de Controle Ergonômico
@@ -1385,7 +1320,7 @@ export default function App() {
                   <select
                     value={selectedSimHazard}
                     onChange={(e) => setSelectedSimHazard(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 text-xs mb-6 focus:ring-2 focus:ring-indigo-500"
+                    className="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-lg p-2.5 text-xs mb-6 focus:ring-2 focus:ring-blue-700"
                   >
                     <option value="manual_lifting">
                       Manuseio Manual de Sacarias de 40kg
@@ -1399,7 +1334,7 @@ export default function App() {
                   </select>
 
                   <div className="space-y-4">
-                    <h4 className="text-xs font-black text-indigo-300 uppercase tracking-widest border-b border-slate-800 pb-2">
+                    <h4 className="text-xs font-black text-blue-300 uppercase tracking-widest border-b border-slate-800 pb-2">
                       Plano de Mitigação Progressiva (NR-01)
                     </h4>
 
@@ -1541,7 +1476,7 @@ export default function App() {
 
                 <div className="mt-6 pt-4 border-t border-slate-800 text-[10px] text-slate-400 flex items-center justify-between">
                   <span>Plataforma integrada com a NR-01</span>
-                  <div className="bg-indigo-900 text-indigo-200 px-2 py-0.5 rounded font-black">
+                  <div className="bg-blue-900 text-blue-200 px-2 py-0.5 rounded font-black">
                     MTP 4.219
                   </div>
                 </div>
@@ -1606,7 +1541,7 @@ export default function App() {
                     Unidade de Avaliação:
                   </td>
                   <td
-                    className="border border-slate-300 p-2 font-semibold text-indigo-700"
+                    className="border border-slate-300 p-2 font-semibold text-blue-800"
                     colSpan={3}
                   >
                     {docMetadata.identificacaoPosto}
@@ -1691,7 +1626,7 @@ export default function App() {
                 {entries.map((e) => (
                   <tr key={e.id} className="align-top">
                     <td className="border border-slate-300 p-2">
-                      <span className="font-bold text-[8px] text-indigo-600 block uppercase">
+                      <span className="font-bold text-[8px] text-blue-800 block uppercase">
                         {MACRO_AREAS[e.macroAreaId].title}
                       </span>
                       <p className="font-medium text-slate-900 leading-snug">
@@ -1710,7 +1645,7 @@ export default function App() {
                         <strong>Exigência:</strong> {e.activityRequirements}
                       </p>
                       {e.perceptionIndicators && (
-                        <p className="bg-slate-50 p-1 text-[8px] border-l-2 border-indigo-500 text-slate-800">
+                        <p className="bg-slate-50 p-1 text-[8px] border-l-2 border-blue-700 text-slate-800">
                           <strong>COPSOQ:</strong> {e.perceptionIndicators}
                         </p>
                       )}
@@ -1757,6 +1692,359 @@ export default function App() {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* AVALIAÇÕES RULA NO LAUDO DE IMPRESSÃO */}
+            {rulaEntries.length > 0 && (
+              <div className="space-y-3 mt-6">
+                <h3 className="text-xs font-bold uppercase text-slate-800 border-b pb-1">
+                  3. Avaliações RULA Realizadas
+                </h3>
+                {rulaEntries.map((entry, idx) => {
+                  const calc = calculateRula(entry);
+                  const cls = getRulaClassification(calc.finalScore);
+                  return (
+                    <div
+                      key={entry.id}
+                      className="border border-slate-300 rounded p-3 flex gap-3 text-[10px] break-inside-avoid"
+                    >
+                      {entry.photo && (
+                        <img
+                          src={entry.photo}
+                          alt={entry.operacao}
+                          className="w-28 h-28 object-cover rounded border border-slate-200 shrink-0"
+                        />
+                      )}
+                      <div className="flex-1 space-y-1">
+                        <div className="flex justify-between items-start">
+                          <span className="font-bold text-slate-900">
+                            Avaliação RULA #{idx + 1}
+                            {entry.operacao ? ` — ${entry.operacao}` : ""}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded font-bold uppercase ${cls.color}`}
+                          >
+                            {cls.label} (Score {calc.finalScore})
+                          </span>
+                        </div>
+                        {entry.dataAnalise && (
+                          <p className="text-slate-500">
+                            Data: {entry.dataAnalise}
+                          </p>
+                        )}
+                        <p className="text-slate-600">
+                          Score Tabela A: {calc.scoreA} | Score Tabela B:{" "}
+                          {calc.scoreB}
+                        </p>
+                        {entry.interpretation && (
+                          <p className="text-slate-700">
+                            <strong>Interpretação:</strong>{" "}
+                            {entry.interpretation}
+                          </p>
+                        )}
+                        {entry.recommendation && (
+                          <p className="text-slate-700">
+                            <strong>Recomendação:</strong>{" "}
+                            {entry.recommendation}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* AVALIAÇÕES NIOSH NO LAUDO DE IMPRESSÃO */}
+            {nioshEntries.length > 0 && (
+              <div className="space-y-3 mt-6">
+                <h3 className="text-xs font-bold uppercase text-slate-800 border-b pb-1">
+                  4. Avaliações NIOSH Realizadas (Levantamento Manual de Cargas)
+                </h3>
+                {nioshEntries.map((entry, idx) => {
+                  const calc = calculateNiosh(entry);
+                  const selected = calc.resultados.find(
+                    (r) => r.key === entry.perfil
+                  )!;
+                  const cls = getNioshClassification(selected.li);
+                  return (
+                    <div
+                      key={entry.id}
+                      className="border border-slate-300 rounded p-3 flex gap-3 text-[10px] break-inside-avoid"
+                    >
+                      {entry.photo && (
+                        <img
+                          src={entry.photo}
+                          alt={entry.operacao}
+                          className="w-28 h-28 object-cover rounded border border-slate-200 shrink-0"
+                        />
+                      )}
+                      <div className="flex-1 space-y-1">
+                        <div className="flex justify-between items-start">
+                          <span className="font-bold text-slate-900">
+                            Avaliação NIOSH #{idx + 1}
+                            {entry.operacao ? ` — ${entry.operacao}` : ""}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded font-bold uppercase ${cls.color}`}
+                          >
+                            {cls.label} (IL {selected.li.toFixed(2)})
+                          </span>
+                        </div>
+                        {entry.dataAnalise && (
+                          <p className="text-slate-500">
+                            Data: {entry.dataAnalise}
+                          </p>
+                        )}
+                        <p className="text-slate-600">
+                          Perfil: {LOAD_CONSTANTS[entry.perfil].label} | Peso
+                          levantado: {entry.pesoLevantado}kg | RWL:{" "}
+                          {selected.rwl.toFixed(1)}kg
+                        </p>
+                        {entry.interpretation && (
+                          <p className="text-slate-700">
+                            <strong>Interpretação:</strong>{" "}
+                            {entry.interpretation}
+                          </p>
+                        )}
+                        {entry.recommendation && (
+                          <p className="text-slate-700">
+                            <strong>Recomendação:</strong>{" "}
+                            {entry.recommendation}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* AVALIAÇÕES NASA-TLX NO LAUDO DE IMPRESSÃO */}
+            {nasaTlxEntries.length > 0 && (
+              <div className="space-y-3 mt-6">
+                <h3 className="text-xs font-bold uppercase text-slate-800 border-b pb-1">
+                  5. Avaliações NASA-TLX Realizadas (Carga Mental de Trabalho)
+                </h3>
+                {nasaTlxEntries.map((entry, idx) => {
+                  const calc = calculateNasaTlx(entry);
+                  const cls = getNasaTlxClassification(calc.finalScore);
+                  return (
+                    <div
+                      key={entry.id}
+                      className="border border-slate-300 rounded p-3 flex gap-3 text-[10px] break-inside-avoid"
+                    >
+                      {entry.photo && (
+                        <img
+                          src={entry.photo}
+                          alt={entry.operacao}
+                          className="w-28 h-28 object-cover rounded border border-slate-200 shrink-0"
+                        />
+                      )}
+                      <div className="flex-1 space-y-1">
+                        <div className="flex justify-between items-start">
+                          <span className="font-bold text-slate-900">
+                            Avaliação NASA-TLX #{idx + 1}
+                            {entry.operacao ? ` — ${entry.operacao}` : ""}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded font-bold uppercase ${cls.color}`}
+                          >
+                            {cls.label} ({calc.finalScore.toFixed(1)})
+                          </span>
+                        </div>
+                        {(entry.funcao ||
+                          entry.avaliador ||
+                          entry.dataAnalise) && (
+                          <p className="text-slate-500">
+                            {entry.funcao && `Função: ${entry.funcao}`}
+                            {entry.avaliador &&
+                              ` | Avaliador: ${entry.avaliador}`}
+                            {entry.dataAnalise &&
+                              ` | Data: ${entry.dataAnalise}`}
+                          </p>
+                        )}
+                        <p className="text-slate-600">
+                          {(Object.keys(FACTORS) as FactorKey[])
+                            .map(
+                              (key) =>
+                                `${FACTORS[key]}: ${entry.magnitudes[key]} (peso ${calc.weights[key]})`
+                            )
+                            .join(" | ")}
+                        </p>
+                        {entry.interpretation && (
+                          <p className="text-slate-700">
+                            <strong>Interpretação:</strong>{" "}
+                            {entry.interpretation}
+                          </p>
+                        )}
+                        {entry.recommendation && (
+                          <p className="text-slate-700">
+                            <strong>Recomendação:</strong>{" "}
+                            {entry.recommendation}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* AVALIAÇÕES MOORE & GARG NO LAUDO DE IMPRESSÃO */}
+            {mooreGargEntries.length > 0 && (
+              <div className="space-y-3 mt-6">
+                <h3 className="text-xs font-bold uppercase text-slate-800 border-b pb-1">
+                  6. Avaliações Moore &amp; Garg Realizadas (Índice de Esforço)
+                </h3>
+                {mooreGargEntries.map((entry, idx) => {
+                  const calc = calculateMooreGarg(entry);
+                  const cls = getMooreGargClassification(calc.finalScore);
+                  return (
+                    <div
+                      key={entry.id}
+                      className="border border-slate-300 rounded p-3 flex gap-3 text-[10px] break-inside-avoid"
+                    >
+                      {entry.photo && (
+                        <img
+                          src={entry.photo}
+                          alt={entry.operacao}
+                          className="w-28 h-28 object-cover rounded border border-slate-200 shrink-0"
+                        />
+                      )}
+                      <div className="flex-1 space-y-1">
+                        <div className="flex justify-between items-start">
+                          <span className="font-bold text-slate-900">
+                            Avaliação Moore &amp; Garg #{idx + 1}
+                            {entry.operacao ? ` — ${entry.operacao}` : ""}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded font-bold uppercase ${cls.color}`}
+                          >
+                            {cls.label} ({calc.finalScore.toFixed(2)})
+                          </span>
+                        </div>
+                        {(entry.linha || entry.dataAnalise) && (
+                          <p className="text-slate-500">
+                            {entry.linha && `Linha: ${entry.linha}`}
+                            {entry.dataAnalise &&
+                              ` | Data: ${entry.dataAnalise}`}
+                          </p>
+                        )}
+                        <p className="text-slate-600">
+                          FIT: {calc.ieMult.toFixed(2)} | FDE:{" "}
+                          {calc.deMult.toFixed(2)} (
+                          {calc.percentEsforco.toFixed(0)}%) | FFE:{" "}
+                          {calc.ffeMult.toFixed(2)} | FPMP:{" "}
+                          {calc.fpmpMult.toFixed(2)} | FRT:{" "}
+                          {calc.frtMult.toFixed(2)} | FDT:{" "}
+                          {calc.fdtMult.toFixed(2)}
+                        </p>
+                        {entry.interpretation && (
+                          <p className="text-slate-700">
+                            <strong>Interpretação:</strong>{" "}
+                            {entry.interpretation}
+                          </p>
+                        )}
+                        {entry.recommendation && (
+                          <p className="text-slate-700">
+                            <strong>Recomendação:</strong>{" "}
+                            {entry.recommendation}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* AVALIAÇÕES SUZANNE RODGERS NO LAUDO DE IMPRESSÃO */}
+            {rodgersEntries.length > 0 && (
+              <div className="space-y-3 mt-6">
+                <h3 className="text-xs font-bold uppercase text-slate-800 border-b pb-1">
+                  7. Avaliações Suzanne Rodgers Realizadas (Fadiga Muscular)
+                </h3>
+                {rodgersEntries.map((entry, idx) => {
+                  const calc = calculateRodgers(entry);
+                  return (
+                    <div
+                      key={entry.id}
+                      className="border border-slate-300 rounded p-3 text-[10px] break-inside-avoid"
+                    >
+                      <div className="flex justify-between items-start mb-1">
+                        <span className="font-bold text-slate-900">
+                          Avaliação Rodgers #{idx + 1}
+                          {entry.atividade ? ` — ${entry.atividade}` : ""}
+                        </span>
+                        {(entry.avaliador || entry.dataAnalise) && (
+                          <span className="text-slate-500">
+                            {entry.avaliador && `Avaliador: ${entry.avaliador}`}
+                            {entry.dataAnalise &&
+                              ` | Data: ${entry.dataAnalise}`}
+                          </span>
+                        )}
+                      </div>
+                      <table className="w-full border-collapse border border-slate-300 mt-1">
+                        <thead>
+                          <tr className="bg-slate-100">
+                            <th className="border border-slate-300 p-1 text-left">
+                              Segmento
+                            </th>
+                            <th className="border border-slate-300 p-1">
+                              Esforço
+                            </th>
+                            <th className="border border-slate-300 p-1">
+                              Duração
+                            </th>
+                            <th className="border border-slate-300 p-1">
+                              Freq/min
+                            </th>
+                            <th className="border border-slate-300 p-1">
+                              Código
+                            </th>
+                            <th className="border border-slate-300 p-1">
+                              Risco
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {calc.results.map((r) => (
+                            <tr key={r.key}>
+                              <td className="border border-slate-300 p-1 font-semibold">
+                                {r.segmentName}
+                              </td>
+                              <td className="border border-slate-300 p-1 text-center">
+                                {r.score.e}
+                              </td>
+                              <td className="border border-slate-300 p-1 text-center">
+                                {r.score.d}
+                              </td>
+                              <td className="border border-slate-300 p-1 text-center">
+                                {r.score.f}
+                              </td>
+                              <td className="border border-slate-300 p-1 text-center font-mono">
+                                {r.codigo}
+                              </td>
+                              <td
+                                className="border border-slate-300 p-1 text-center font-bold uppercase"
+                                style={{ color: r.cor }}
+                              >
+                                {r.label}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {entry.obs && (
+                        <p className="text-slate-700 mt-1">
+                          <strong>Observações:</strong> {entry.obs}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1857,7 +2145,7 @@ export default function App() {
 
                 {/* BLOCO 2: CARACTERIZAÇÃO DA EXPOSIÇÃO E SUTILEZA COPSOQ */}
                 <div className="space-y-3 bg-slate-50 p-4 rounded-xl border">
-                  <h4 className="font-bold text-indigo-600 uppercase tracking-wide border-b pb-1 text-[11px]">
+                  <h4 className="font-bold text-blue-800 uppercase tracking-wide border-b pb-1 text-[11px]">
                     2. Caracterização da Exposição & Diagnósticos
                   </h4>
 
@@ -1930,8 +2218,8 @@ export default function App() {
                     />
                   </div>
 
-                  <div className="bg-indigo-50 p-2.5 rounded border border-indigo-200">
-                    <label className="font-bold text-indigo-950 uppercase block text-[9px]">
+                  <div className="bg-blue-50 p-2.5 rounded border border-blue-200">
+                    <label className="font-bold text-blue-950 uppercase block text-[9px]">
                       Indicadores de Percepção Coletiva (Opcional - Ex: COPSOQ,
                       Clima)
                     </label>
@@ -2032,7 +2320,7 @@ export default function App() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-indigo-600 text-white rounded-lg font-bold"
+                  className="px-6 py-2 bg-blue-800 text-white rounded-lg font-bold"
                 >
                   Salvar Alterações
                 </button>
