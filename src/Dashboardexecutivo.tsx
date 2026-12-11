@@ -1,3 +1,4 @@
+import type { AEPEntry } from "./App";
 import React, { useMemo } from "react";
 import {
   BarChart3,

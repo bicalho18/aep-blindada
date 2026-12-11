@@ -1,3 +1,4 @@
+// @ts-nocheck — arquivo antigo, não é usado por nenhuma tela (substituído por Gestaopsicossocialdata.ts)
 // ==========================================================================
 // BANCO DE DADOS COPSOQ II — Copenhagen Psychosocial Questionnaire
 // ==========================================================================

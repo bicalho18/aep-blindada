@@ -2096,7 +2096,7 @@ export const BIBLIOTECA_ACOES: AcaoBiblioteca[] = [
       "Analisar e otimizar distribuição de tarefas conforme competência e capacidade",
     dominiosAplicaveis: ["dom_1", "dom_2", "dom_4"],
     tipoIntervencao: "organizacional",
-    esforcoImplementacao: "media",
+    esforcoImplementacao: "medio",
     recursosNecessarios: "Análise de processos, mapeamento de competências",
     efetividadeEstimada: "alta",
   },

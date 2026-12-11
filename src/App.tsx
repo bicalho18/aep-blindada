@@ -103,7 +103,7 @@ import {
   rotuloPerigo,
 } from "./TaxonomiaPerigosAEP";
 import { ErgoLibrary } from "./Ergolibrary";
-import { FichaTecnicaPerigo, Subcategoria } from "./Ergolibrarytypes";
+import { FichaTecnicaPerigo, Classe as Subcategoria } from "./Ergolibrarytypes";
 import {
   GestaoPsicossocial,
   type GestaoPsicossocialProps,
@@ -1372,7 +1372,7 @@ export default function App() {
     // Correção do bug do "undefined —": antes o nome e a descrição da ficha
     // eram concatenados sem verificar se existiam, e uma ficha sem um dos
     // dois campos gerava a string literal "undefined — ...".
-    const nomeFicha = ficha?.nome?.trim() || "";
+    const nomeFicha = ficha?.perigo?.trim() || "";
     const descricaoFicha = ficha?.descricaoTecnica?.trim() || "";
     const textoFicha = [nomeFicha, descricaoFicha].filter(Boolean).join(" — ");
 
@@ -3986,7 +3986,7 @@ export default function App() {
             {currentTab === "inicio" && (
               <DashboardExecutivo
                 entries={entries}
-                setAba={setCurrentTab}
+                setAba={(aba: string) => setCurrentTab(aba as typeof currentTab)}
                 setIsModalOpen={setIsModalOpen}
                 planosPsicossociais={planos}
                 rulaEntries={rulaEntries}
