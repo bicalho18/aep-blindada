@@ -1,1 +1,4 @@
 node_modules
+# variaveis secretas (Supabase)
+.env
+.env.*

@@ -43,7 +43,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
   return (
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
       {/* CABEÇALHO */}
-      <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+      <div className="bg-[#081D34] text-white px-5 py-4 flex items-center justify-between">
         <div>
           <h3 className="text-sm font-black uppercase tracking-wide">
             NASA-TLX
@@ -85,7 +85,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                 </button>
               </div>
             ) : (
-              <label className="flex flex-col items-center justify-center h-48 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-blue-800 hover:bg-blue-50 transition-all">
+              <label className="flex flex-col items-center justify-center h-48 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-[#1E63FF] hover:bg-blue-50 transition-all">
                 <ImageIcon className="w-8 h-8 text-slate-300 mb-2" />
                 <span className="text-xs font-bold text-slate-500">
                   Clique para anexar a foto da atividade
@@ -113,7 +113,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                   value={data.operacao}
                   onChange={(e) => onChange("operacao", e.target.value)}
                   placeholder="Ex: Linha de montagem 2"
-                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none"
+                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none"
                 />
               </div>
               <div>
@@ -125,7 +125,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                   value={data.funcao}
                   onChange={(e) => onChange("funcao", e.target.value)}
                   placeholder="Ex: Operador de linha"
-                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none"
+                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none"
                 />
               </div>
               <div>
@@ -137,7 +137,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                   value={data.avaliador}
                   onChange={(e) => onChange("avaliador", e.target.value)}
                   placeholder="Nome do avaliador"
-                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none"
+                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none"
                 />
               </div>
               <div>
@@ -148,7 +148,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                   type="date"
                   value={data.dataAnalise}
                   onChange={(e) => onChange("dataAnalise", e.target.value)}
-                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none"
+                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none"
                 />
               </div>
             </div>
@@ -170,7 +170,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
 
         {/* PASSO 1: MAGNITUDE DE CADA FATOR */}
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
-          <h4 className="text-xs font-black uppercase text-blue-800 border-b border-slate-200 pb-2">
+          <h4 className="text-xs font-black uppercase text-[#1E63FF] border-b border-slate-200 pb-2">
             1. Magnitude de Cada Fator (1 = muito baixo, 20 = muito alto)
           </h4>
           <div className="space-y-3">
@@ -180,7 +180,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                   <label className="text-[11px] font-bold text-slate-600">
                     {FACTORS[key]}
                   </label>
-                  <span className="text-xs font-black text-blue-800 bg-blue-50 px-2 rounded">
+                  <span className="text-xs font-black text-[#1E63FF] bg-blue-50 px-2 rounded">
                     {data.magnitudes[key]}
                   </span>
                 </div>
@@ -190,7 +190,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                   max={20}
                   value={data.magnitudes[key]}
                   onChange={(e) => updateMagnitude(key, Number(e.target.value))}
-                  className="w-full accent-blue-800"
+                  className="w-full accent-[#1E63FF]"
                 />
               </div>
             ))}
@@ -199,7 +199,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
 
         {/* PASSO 2: COMPARAÇÃO DE ESCALAS (PONDERAÇÃO) */}
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-          <h4 className="text-xs font-black uppercase text-blue-800 border-b border-slate-200 pb-2">
+          <h4 className="text-xs font-black uppercase text-[#1E63FF] border-b border-slate-200 pb-2">
             2. Comparação de Escalas — Escolha em cada par a exigência que
             predominou no trabalho
           </h4>
@@ -219,7 +219,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                     onClick={() => updateComparison(pair.id, pair.a)}
                     className={`flex-1 py-1.5 px-2 rounded font-semibold transition-all ${
                       winner === pair.a
-                        ? "bg-blue-800 text-white"
+                        ? "bg-[#1E63FF] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
@@ -231,7 +231,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
                     onClick={() => updateComparison(pair.id, pair.b)}
                     className={`flex-1 py-1.5 px-2 rounded font-semibold transition-all ${
                       winner === pair.b
-                        ? "bg-blue-800 text-white"
+                        ? "bg-[#1E63FF] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
@@ -248,7 +248,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
           {(Object.keys(FACTORS) as FactorKey[]).map((key) => (
             <div
               key={key}
-              className="bg-slate-900 text-white rounded-lg p-2 text-center"
+              className="bg-[#081D34] text-white rounded-lg p-2 text-center"
             >
               <span className="text-[8px] uppercase text-slate-400 font-bold block leading-tight">
                 {FACTORS[key]}
@@ -271,7 +271,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
               value={data.interpretation}
               onChange={(e) => onChange("interpretation", e.target.value)}
               placeholder="Interpretação profissional do resultado obtido..."
-              className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none resize-none"
+              className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none resize-none"
             />
           </div>
           <div>
@@ -283,7 +283,7 @@ export const NasaTlxMethod: React.FC<NasaTlxMethodProps> = ({
               value={data.recommendation}
               onChange={(e) => onChange("recommendation", e.target.value)}
               placeholder="Ações recomendadas com base no resultado..."
-              className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none resize-none"
+              className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none resize-none"
             />
           </div>
         </div>

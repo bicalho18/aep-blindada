@@ -1,53 +1,75 @@
 import type { MacroAreaId } from "./Macroareas";
 
 // ==========================================================================
-// BIBLIOTECA DE EXPOSIÇÕES ERGONÔMICAS — MODELO DE DADOS
+// BIBLIOTECA DE EXPOSIÇÕES ERGONÔMICAS — MODELO DE DADOS (v2)
 // ==========================================================================
-// Arquitetura de 5 níveis, preparada para décadas de expansão:
+// Arquitetura de 5 níveis, organizada pela NATUREZA TÉCNICA da exposição
+// (não pelos capítulos da NR-17):
 //
-//   Macroárea NR-17  →  Subcategoria  →  Tipo de Exposição  →  Perigo  →  Ficha Técnica
+//   Natureza  →  Classe  →  Subclasse  →  Perigo  →  Ficha Técnica
 //
-// A NR-17 é usada apenas como macroestrutura (nível 1). Toda a organização
-// interna a partir do nível 2 segue lógica ergonômica, não a redação literal
-// da norma (ex.: "Demandas Cognitivas" e "Demandas Psicossociais" são
-// categorias independentes, mesmo não existindo essa distinção na NR-17).
+// A NR-17 deixou de ser o eixo estrutural. Ela agora aparece apenas como
+// `mapeamentoNR17` dentro de cada Ficha Técnica — um mapeamento legal
+// (multivalorado, pois um mesmo perigo pode se relacionar a mais de um
+// item da norma), preservando rastreabilidade para auditoria sem forçar
+// a lógica ergonômica a seguir a redação da norma.
 //
-// Cada Perigo é um OBJETO reutilizável (não texto solto), pensado para
-// alimentar futuramente: AEP, AET, Inventário de Riscos, PGR, dashboards,
-// motor de recomendação por IA, relatórios e indicadores estatísticos.
+// Terminologia alinhada à NR-01: Perigo, Fonte, Circunstância, Agravo.
+// O termo "Fenômeno" NÃO existe como entidade neste sistema.
 // ==========================================================================
 
-// ---- Subcategoria (nível 2) ----
-export interface Subcategoria {
-  id: string;
-  macroAreaId: MacroAreaId;
+export type NaturezaId = "organizacional" | "cognitivo" | "biomecanico" | "ambiental";
+
+export interface Natureza {
+  id: NaturezaId;
   nome: string;
   descricao: string;
 }
 
-// ---- Tipo de Exposição (nível 3) — agrupa perigos correlatos ----
-export interface TipoExposicao {
+// ---- Classe (nível 2) ----
+export interface Classe {
   id: string;
-  subcategoriaId: string;
+  naturezaId: NaturezaId;
   nome: string;
   descricao: string;
 }
 
-// ---- Origem da Exposição (causa) ----
-// Separada da NATUREZA do perigo por design: a origem explica o "porquê",
-// nunca substitui o perigo em si. Uma mesma origem (ex.: "Layout inadequado")
-// pode ser reaproveitada por dezenas de perigos diferentes — por isso é
-// modelada como catálogo próprio (evita duplicação de dados, objetivo 9).
-export interface OrigemExposicao {
+// ---- Subclasse (nível 3) — agrupa perigos correlatos ----
+export interface Subclasse {
+  id: string;
+  classeId: string;
+  nome: string;
+  descricao: string;
+}
+
+// ---- Fonte da exposição (o que gera o perigo) — catálogo próprio ----
+export interface FonteExposicao {
   id: string;
   nome: string;
 }
 
-// ---- Métodos ergonômicos que podem avaliar o perigo (referência cruzada) ----
-// Somente a referência é armazenada aqui; a lógica de cálculo de cada método
-// já existe nos engines próprios (rulaEngine.ts, nioshEngine.ts, etc.).
-// Isso prepara o terreno para o motor de recomendação futuro sem acoplar
-// a biblioteca aos módulos de cálculo.
+// ---- Circunstância da exposição (situação em que ela ocorre) — catálogo próprio ----
+// Fonte e Circunstância são conceitos distintos na NR-01: a Fonte é o agente causador
+// (ex.: "ferramenta vibratória"), a Circunstância é o contexto de ocorrência
+// (ex.: "durante o acionamento contínuo por mais de 1h"). Modelar como catálogos
+// separados evita duplicar texto e permite reaproveitamento entre perigos.
+export interface CircunstanciaExposicao {
+  id: string;
+  nome: string;
+}
+
+// ---- Controle ergonômico reutilizável — prepara o "banco de controles" ----
+// Segue a hierarquia de prevenção da NR-01 (17.5.5.1.1): eliminação > engenharia
+// (proteção coletiva) > administrativo/organização > EPI, nessa ordem de prioridade.
+export type TipoHierarquiaControle = "eliminacao" | "engenharia" | "administrativo" | "epi";
+
+export interface ControleErgonomico {
+  id: string;
+  nome: string;
+  tipoHierarquia: TipoHierarquiaControle;
+}
+
+// ---- Métodos ergonômicos (referência cruzada, sem acoplar aos engines de cálculo) ----
 export type MetodoErgonomicoId =
   | "RULA"
   | "REBA"
@@ -71,43 +93,84 @@ export const METODO_LABELS: Record<MetodoErgonomicoId, string> = {
   RODGERS: "Suzanne Rodgers (Fadiga Muscular)",
 };
 
-// ---- Ficha Técnica do Perigo (nível 4/5) — objeto central da biblioteca ----
-// Todos os campos pedidos existem desde já na arquitetura, mesmo que hoje
-// alguns fiquem vazios (string vazia / array vazio) para itens ainda não
-// detalhados. Isso evita reescrever o modelo de dados no futuro.
+// ---- Ficha Técnica do Perigo (nível 4/5) — objeto central, reutilizável ----
+// Campos conforme especificação, com 3 adições justificadas (ver observações
+// de cada campo) e SEM o campo "Fenômeno".
 export interface FichaTecnicaPerigo {
   id: string;
-  tipoExposicaoId: string;
+  subclasseId: string;
 
-  nome: string;
+  // "Perigo" — nome do fator de risco ocupacional em si (terminologia NR-01)
+  perigo: string;
   descricaoTecnica: string;
 
-  criteriosCaracterizacao: string[];
-  exemplos: string[];
-  agravosTeoricos: string[];
+  // Guardam apenas IDs; nomes resolvidos via getFonteNome()/getCircunstanciaNome()
+  // nos catálogos próprios — evita duplicação de dado (mesma fonte/circunstância
+  // é reaproveitada por dezenas de perigos diferentes).
+  fontesFrequentes: string[];
+  circunstanciasFrequentes: string[];
 
+  agravosTeoricos: string[];
   metodosRecomendados: MetodoErgonomicoId[];
-  normasRelacionadas: string[];
+
+  // Texto livre por enquanto (fácil de editar sem UI própria); quando o banco
+  // de controles reutilizáveis crescer, `controlesRecomendados` (ids) passa a
+  // ser a fonte preferencial e este campo vira apenas complemento textual.
+  medidasPreventivas: string[];
+  controlesRecomendados?: string[]; // ids de ControleErgonomico — preparado, opcional
+
+  referenciasTecnicas: string[];
   palavrasChave: string[];
 
-  // Guarda apenas os IDs; o nome é resolvido via getOrigemNome() no
-  // catálogo de OrigemExposicao — evita duplicar texto (objetivo 9).
-  origensFrequentes: string[];
+  // Mapeamento legal — não estrutural. Um perigo pode mapear para mais de
+  // uma macroárea da NR-17 simultaneamente.
+  mapeamentoNR17: MacroAreaId[];
 
-  medidasPreventivas: string[];
+  // Dois campos adicionais mantidos da v1 por valor técnico comprovado para
+  // auditoria e caracterização de exposição (não estavam na lista pedida,
+  // mas "Caso identifique estrutura melhor, utilize" — critérios objetivos
+  // de caracterização são o que um auditor do MTE de fato verifica em campo).
+  criteriosCaracterizacao: string[];
+
+  // Enriquecimento de busca — termos alternativos e marcadores livres,
+  // além de palavrasChave. Usados por searchFichas() em Ergolibrarydata.ts.
+  sinonimos?: string[];
+  tags?: string[];
+  exemplos: string[];
+
   observacoesTecnicas: string;
-  bibliografia: string[];
 
-  // Preparado para granularidade futura (objetivo 7) sem precisar
-  // reestruturar o sistema — ex.: níveis "Leve / Moderada / Severa"
-  // dentro do mesmo perigo. Opcional: a maioria das fichas não usa ainda.
+  // Granularidade futura sem reescrever o sistema (ex.: níveis de severidade
+  // dentro do mesmo perigo).
   subniveis?: FichaTecnicaPerigo[];
 }
 
 // ---- Estrutura combinada usada pela busca (mantém o caminho completo) ----
 export interface FichaComCaminho {
   ficha: FichaTecnicaPerigo;
-  tipoExposicao: TipoExposicao;
-  subcategoria: Subcategoria;
-  macroAreaId: MacroAreaId;
+  subclasse: Subclasse;
+  classe: Classe;
+  naturezaId: NaturezaId;
+}
+
+// ==========================================================================
+// PREPARAÇÃO PARA SISTEMA ESPECIALISTA (arquitetura, sem IA implementada)
+// ==========================================================================
+// Estas interfaces não são usadas em runtime ainda — existem para que o
+// pipeline Atividade → Fontes → Circunstâncias → Perigos → Métodos →
+// Avaliação → Risco → Plano de Ação → Relatório possa ser implementado
+// futuramente sem redesenhar o modelo de dados.
+
+export interface SugestaoAutomatica {
+  fichaId: string;
+  origem: "fonte" | "circunstancia" | "palavra_chave" | "metodo_ja_usado";
+  confianca: number; // 0-1, reservado para ranqueamento futuro por IA
+}
+
+export interface AtividadeObservada {
+  id: string;
+  descricao: string;
+  fontesIdentificadas: string[]; // ids de FonteExposicao
+  circunstanciasIdentificadas: string[]; // ids de CircunstanciaExposicao
+  fichasSugeridas?: SugestaoAutomatica[]; // preenchido futuramente por motor de recomendação
 }

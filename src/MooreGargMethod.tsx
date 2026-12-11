@@ -37,7 +37,7 @@ export const MooreGargMethod: React.FC<MooreGargMethodProps> = ({
   return (
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
       {/* CABEÇALHO */}
-      <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+      <div className="bg-[#081D34] text-white px-5 py-4 flex items-center justify-between">
         <div>
           <h3 className="text-sm font-black uppercase tracking-wide">
             Moore &amp; Garg — Índice de Esforço
@@ -79,7 +79,7 @@ export const MooreGargMethod: React.FC<MooreGargMethodProps> = ({
                 </button>
               </div>
             ) : (
-              <label className="flex flex-col items-center justify-center h-48 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-blue-800 hover:bg-blue-50 transition-all">
+              <label className="flex flex-col items-center justify-center h-48 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-[#1E63FF] hover:bg-blue-50 transition-all">
                 <ImageIcon className="w-8 h-8 text-slate-300 mb-2" />
                 <span className="text-xs font-bold text-slate-500">
                   Clique para anexar a foto da atividade
@@ -107,7 +107,7 @@ export const MooreGargMethod: React.FC<MooreGargMethodProps> = ({
                   value={data.linha}
                   onChange={(e) => onChange("linha", e.target.value)}
                   placeholder="Ex: Linha 3"
-                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none"
+                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none"
                 />
               </div>
               <div>
@@ -118,7 +118,7 @@ export const MooreGargMethod: React.FC<MooreGargMethodProps> = ({
                   type="date"
                   value={data.dataAnalise}
                   onChange={(e) => onChange("dataAnalise", e.target.value)}
-                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none"
+                  className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none"
                 />
               </div>
             </div>
@@ -131,7 +131,7 @@ export const MooreGargMethod: React.FC<MooreGargMethodProps> = ({
                 value={data.operacao}
                 onChange={(e) => onChange("operacao", e.target.value)}
                 placeholder="Ex: Aperto de parafusos com chave manual"
-                className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none"
+                className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none"
               />
             </div>
             <div
@@ -300,7 +300,7 @@ export const MooreGargMethod: React.FC<MooreGargMethodProps> = ({
           ].map((item) => (
             <div
               key={item.label}
-              className="bg-slate-900 text-white rounded-lg p-2 text-center"
+              className="bg-[#081D34] text-white rounded-lg p-2 text-center"
             >
               <span className="text-[8px] uppercase text-slate-400 font-bold block">
                 {item.label}
@@ -323,7 +323,7 @@ export const MooreGargMethod: React.FC<MooreGargMethodProps> = ({
               value={data.interpretation}
               onChange={(e) => onChange("interpretation", e.target.value)}
               placeholder="Interpretação profissional do resultado obtido..."
-              className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none resize-none"
+              className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none resize-none"
             />
           </div>
           <div>
@@ -335,7 +335,7 @@ export const MooreGargMethod: React.FC<MooreGargMethodProps> = ({
               value={data.recommendation}
               onChange={(e) => onChange("recommendation", e.target.value)}
               placeholder="Ações recomendadas com base no resultado..."
-              className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-blue-700 focus:outline-none resize-none"
+              className="w-full border border-slate-200 rounded p-2 bg-slate-50 focus:ring-2 focus:ring-[#1E63FF]/40 focus:outline-none resize-none"
             />
           </div>
         </div>

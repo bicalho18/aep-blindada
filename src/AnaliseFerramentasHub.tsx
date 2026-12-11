@@ -7,11 +7,13 @@ import { NioshMethod } from "./NioshMethod";
 import { NasaTlxMethod } from "./NasaTlxMethod";
 import { MooreGargMethod } from "./MooreGargMethod";
 import { RodgersMethod } from "./RodgersMethod";
+import { NHO11Method } from "./NHO11Method";
 import { RulaEntry } from "./rulaEngine";
 import { NioshEntry } from "./nioshEngine";
 import { NasaTlxEntry } from "./nasaTlxEngine";
 import { MooreGargEntry } from "./mooreGargEngine";
 import { RodgersEntry } from "./rodgersEngine";
+import { NHO11Entry } from "./nho11Engine";
 import { ergoMethods } from "./methodData";
 import { Layers, Plus, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
 
@@ -31,7 +33,7 @@ const CollapsibleTool = ({
 }) => {
   const [isMinimized, setIsMinimized] = useState(false);
   return (
-    <div className="border-2 border-blue-800 rounded-xl bg-white shadow-sm mb-4 overflow-hidden">
+    <div className="border-2 border-[#1E63FF] rounded-xl bg-white shadow-sm mb-4 overflow-hidden">
       <div className="flex justify-between items-center p-3 border-b bg-slate-50">
         <button
           type="button"
@@ -112,6 +114,15 @@ interface AnaliseFerramentasHubProps {
     value: RodgersEntry[K]
   ) => void;
   removeRodgers: (id: string) => void;
+
+  nho11Entries: NHO11Entry[];
+  addNHO11: () => void;
+  updateNHO11: <K extends keyof NHO11Entry>(
+    id: string,
+    field: K,
+    value: NHO11Entry[K]
+  ) => void;
+  removeNHO11: (id: string) => void;
 }
 
 export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
@@ -135,6 +146,10 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
   addRodgers,
   updateRodgers,
   removeRodgers,
+  nho11Entries,
+  addNHO11,
+  updateNHO11,
+  removeNHO11,
 }) => {
   // Métodos genéricos (checklist simples), continuam funcionando como antes
   const [selectedMethodIds, setSelectedMethodIds] = useState<string[]>([]);
@@ -192,7 +207,7 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
     <div className="space-y-6 text-left w-full animate-fadeIn">
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
         <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2 uppercase tracking-wide">
-          <Layers className="w-4 h-4 text-blue-800" /> Métodos Complementares
+          <Layers className="w-4 h-4 text-[#1E63FF]" /> Métodos Complementares
           Utilizados na Avaliação
         </h2>
         <p className="text-xs text-slate-500 mt-2 leading-relaxed">
@@ -212,7 +227,7 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
           <button
             type="button"
             onClick={addRula}
-            className="flex items-center gap-2 bg-blue-800 text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-blue-900 transition-colors"
+            className="flex items-center gap-2 bg-[#1E63FF] text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-[#1650cc] transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Adicionar Avaliação RULA
           </button>
@@ -252,7 +267,7 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
           <button
             type="button"
             onClick={addNiosh}
-            className="flex items-center gap-2 bg-blue-800 text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-blue-900 transition-colors"
+            className="flex items-center gap-2 bg-[#1E63FF] text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-[#1650cc] transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Adicionar Avaliação NIOSH
           </button>
@@ -292,7 +307,7 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
           <button
             type="button"
             onClick={addNasaTlx}
-            className="flex items-center gap-2 bg-blue-800 text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-blue-900 transition-colors"
+            className="flex items-center gap-2 bg-[#1E63FF] text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-[#1650cc] transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Adicionar Avaliação NASA-TLX
           </button>
@@ -332,7 +347,7 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
           <button
             type="button"
             onClick={addMooreGarg}
-            className="flex items-center gap-2 bg-blue-800 text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-blue-900 transition-colors"
+            className="flex items-center gap-2 bg-[#1E63FF] text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-[#1650cc] transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Adicionar Avaliação Moore &amp;
             Garg
@@ -373,7 +388,7 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
           <button
             type="button"
             onClick={addRodgers}
-            className="flex items-center gap-2 bg-blue-800 text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-blue-900 transition-colors"
+            className="flex items-center gap-2 bg-[#1E63FF] text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-[#1650cc] transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Adicionar Avaliação Rodgers
           </button>
@@ -404,6 +419,46 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
         )}
       </div>
 
+      {/* ===================== CALCULADORAS NHO 11 (ILUMINAMENTO) ===================== */}
+      <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <h3 className="text-xs font-black uppercase text-slate-800">
+            Avaliações NHO 11 (Iluminamento — Fundacentro)
+          </h3>
+          <button
+            type="button"
+            onClick={addNHO11}
+            className="flex items-center gap-2 bg-[#1E63FF] text-white text-xs font-bold py-2 px-3 rounded-lg hover:bg-[#1650cc] transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" /> Adicionar Avaliação NHO 11
+          </button>
+        </div>
+
+        {nho11Entries.length === 0 ? (
+          <p className="text-xs text-slate-400 text-center py-6 border border-dashed border-slate-200 rounded-lg bg-slate-50/30 mt-3">
+            Nenhuma avaliação NHO 11 adicionada ainda.
+          </p>
+        ) : (
+          <div className="mt-4">
+            {nho11Entries.map((entry, idx) => (
+              <CollapsibleTool
+                key={entry.id}
+                title="NHO 11 — Iluminamento"
+                badge={entry.operacao || `Avaliação ${idx + 1}`}
+                onRemove={() => removeNHO11(entry.id)}
+              >
+                <NHO11Method
+                  data={entry}
+                  onChange={(field, value) =>
+                    updateNHO11(entry.id, field, value)
+                  }
+                />
+              </CollapsibleTool>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* ===================== BIBLIOTECA DE MÉTODOS GENÉRICOS ===================== */}
       <MethodLibrary
         selectedIds={selectedMethodIds}
@@ -415,7 +470,7 @@ export const AnaliseFerramentasHub: React.FC<AnaliseFerramentasHubProps> = ({
           <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
             Painel de Métodos Aplicados
           </span>
-          <span className="text-[11px] bg-blue-50 text-blue-800 font-bold px-2 py-0.5 rounded-full border border-blue-100">
+          <span className="text-[11px] bg-blue-50 text-[#1E63FF] font-bold px-2 py-0.5 rounded-full border border-blue-100">
             Métodos Selecionados: {selectedMethodIds.length}
           </span>
         </div>
