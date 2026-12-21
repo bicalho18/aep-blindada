@@ -94,7 +94,9 @@ export function calculateNasaTlx(e: NasaTlxEntry) {
     0
   );
 
-  const finalScore = weightedSum / 15;
+  // Cada nota da escala de 20 pontos vale 5 na escala de 0 a 100 (Hart & Staveland, 1988).
+  // Sem o fator 5 o resultado máximo seria 20 e toda tarefa cairia em "Carga Baixa".
+  const finalScore = (weightedSum * 5) / 15;
 
   return { weights, weightedSum, finalScore };
 }
